@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Villes de Mauritanie</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        #cities-list {
+            list-style: none;
+            padding: 0;
+        }
+        #cities-list li {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .popup-img {
+            width: 150px;
+            height: auto;
+            display: block;
+            margin-top: 5px;
+        }
+        #map {
+            height: 500px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Villes de Mauritanie</h1>
+    <ul id="cities-list"></ul>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch("/cities")
+            .then(res => res.json())
+            .then(cities => {
+                console.log(cities); // Vérifie que toutes les villes sont là
+                const list = document.getElementById("cities-list");
+
+                // Initialiser la carte centrée sur la Mauritanie
+                const map = L.map('map').setView([20, -12], 5);
+
+                // Ajouter le fond de carte
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                cities.forEach(city => {
+                    // Liste HTML
+                    const li = document.createElement("li");
+                    li.innerHTML = `<b>${city.name_fr}</b> (${city.name_ar}) - ${city.region}
+                                    <br>Population: ${city.population}<br>
+                                    ${city.description_fr}<br>
+                                    <img class="popup-img" src="${city.photo_url}" alt="${city.name_fr}" />`;
+                    list.appendChild(li);
+
+                    // Marker sur la carte
+                    if(city.latitude && city.longitude){
+                        const marker = L.marker([city.latitude, city.longitude]).addTo(map);
+                        marker.bindPopup(`<b>${city.name_fr}</b> (${city.name_ar})<br>${city.region}`);
+                    }
+                });
+            })
+            .catch(err => console.error("Erreur fetch /cities:", err));
+        });
+    </script>
+</body>
+</html>
