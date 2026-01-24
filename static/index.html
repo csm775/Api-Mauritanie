@@ -1,78 +1,99 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Villes de Mauritanie</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        h1 {
-            text-align: center;
-        }
-        #cities-list {
-            list-style: none;
-            padding: 0;
-        }
-        #cities-list li {
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 10px;
-        }
-        .popup-img {
-            width: 150px;
-            height: auto;
-            display: block;
-            margin-top: 5px;
-        }
-        #map {
-            height: 500px;
-            margin-top: 40px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Découvrir la Mauritanie — Villes</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="./static/style.css" />
 </head>
+
 <body>
-    <h1>Villes de Mauritanie</h1>
-    <ul id="cities-list"></ul>
-    <div id="map"></div>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#">
+        <img
+  src="/static/images/logo-mauritanie.png"
+  alt="Logo de la Mauritanie"
+  class="brand__logo"
+/>
+        <span class="brand__text">
+          <strong>Découvrir la Mauritanie</strong>
+          <small>Guide des villes</small>
+        </span>
+      </a>
 
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            fetch("/cities")
-            .then(res => res.json())
-            .then(cities => {
-                console.log(cities); // Vérifie que toutes les villes sont là
-                const list = document.getElementById("cities-list");
+      <nav class="nav">
+        <a href="#villes">Villes</a>
+        <a href="#carte">Carte</a>
+      </nav>
+    </div>
+  </header>
 
-                // Initialiser la carte centrée sur la Mauritanie
-                const map = L.map('map').setView([20, -12], 5);
+  <main class="container">
+    <section class="hero">
+      <div class="hero__card">
+        <h1>Explore les villes de Mauritanie</h1>
+        <p>
+          Recherche une ville, découvre sa région, sa population, une description et sa position sur la carte.
+        </p>
 
-                // Ajouter le fond de carte
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(map);
+        <div class="search">
+          <label class="srOnly" for="q">Rechercher une ville</label>
+          <input id="q" type="text" placeholder="Ex : Nouakchott, Atar, Kaédi…" autocomplete="off" />
+          <button id="btnReset" class="btn" type="button">Tout afficher</button>
+        </div>
 
-                cities.forEach(city => {
-                    // Liste HTML
-                    const li = document.createElement("li");
-                    li.innerHTML = `<b>${city.name_fr}</b> (${city.name_ar}) - ${city.region}
-                                    <br>Population: ${city.population}<br>
-                                    ${city.description_fr}<br>
-                                    <img class="popup-img" src="${city.photo_url}" alt="${city.name_fr}" />`;
-                    list.appendChild(li);
+        <div class="meta">
+          <span id="resultCount">0 résultat</span>
+          <span id="loading" class="chip chip--muted hidden">Chargement…</span>
+          <span id="error" class="chip chip--error hidden"></span>
+        </div>
+      </div>
 
-                    // Marker sur la carte
-                    if(city.latitude && city.longitude){
-                        const marker = L.marker([city.latitude, city.longitude]).addTo(map);
-                        marker.bindPopup(`<b>${city.name_fr}</b> (${city.name_ar})<br>${city.region}`);
-                    }
-                });
-            })
-            .catch(err => console.error("Erreur fetch /cities:", err));
-        });
-    </script>
+      <div class="hero__tips">
+        <div class="tip">
+          <h3>🌿 Vert</h3>
+          <p>Nature, oasis, Adrar & paysages.</p>
+        </div>
+        <div class="tip">
+          <h3>🏜️ Sable</h3>
+          <p>Désert, dunes & routes mythiques.</p>
+        </div>
+        <div class="tip">
+          <h3>⭐ Or</h3>
+          <p>Culture, histoire & hospitalité.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" id="villes">
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Villes</h2>
+          <div class="panel__right">
+            <span class="chip" id="apiStatus">API: …</span>
+          </div>
+        </div>
+
+        <ul id="results" class="cards" aria-live="polite"></ul>
+      </div>
+
+      <div class="panel" id="carte">
+        <div class="panel__head">
+          <h2>Carte</h2>
+          <p class="panel__sub">Clique “Voir sur la carte” pour zoomer.</p>
+        </div>
+        <div id="map" class="map" role="application" aria-label="Carte des villes"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> — Découvrir la Mauritanie</span>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="./static/script.js" defer></script>
 </body>
 </html>
