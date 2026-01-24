@@ -31,7 +31,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
-iste
+
 images_dir = os.path.join(BASE_DIR, "images")
 if os.path.isdir(images_dir):
     app.mount("/images", StaticFiles(directory=images_dir), name="images")
@@ -44,7 +44,7 @@ def on_startup():
     seed_data()
 
 
-rontend
+
 @app.get("/", include_in_schema=False)
 def serve_frontend():
     return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
